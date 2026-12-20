@@ -5,6 +5,7 @@ import { LATEST_POSTS_QUERY, NEXT_GAMES_QUERY, LAST_RESULT_QUERY, SEASON_RECORD_
 import type { Post, Game } from "@/lib/sanity/types";
 import { FriendsMarquee } from "@/components/friends-marquee";
 import { GoldenSponsor } from "@/components/golden-sponsor";
+import { SilverSponsors } from "@/components/silver-sponsors";
 import { HeroGameCard, LastResultStrip } from "@/components/hero-game-card";
 import { currentSeason } from "@/data/rosters";
 import { Marquee } from "@/components/marquee";
@@ -189,6 +190,16 @@ export default async function Home() {
               </div>
             </Link>
           </div>
+        </section>
+      </AnimatedSection>
+
+      {/* Silver Sponsors */}
+      <AnimatedSection>
+        <section className="mx-auto max-w-5xl px-4 pt-4">
+          <h2 className="mb-6 text-center font-heading text-xl uppercase text-[#c9ced6]/50 md:mb-8 md:text-2xl">
+            Сребрени спонзори
+          </h2>
+          <SilverSponsors compact />
         </section>
       </AnimatedSection>
 

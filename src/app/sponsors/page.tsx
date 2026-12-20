@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { AnimatedSection } from "@/components/animated-section";
 import { FriendsPills } from "@/components/friends-pills";
 import { GoldenSponsor } from "@/components/golden-sponsor";
+import { SilverSponsors } from "@/components/silver-sponsors";
 import { getTranslations } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Спонзори", description: "Златен спонзор и пријатели на клубот Борец Баскет." };
+export const metadata: Metadata = { title: "Спонзори", description: "Златен спонзор, сребрени спонзори и пријатели на клубот Борец Баскет." };
 
 export default function SponsorsPage() {
   const t = getTranslations("mk");
@@ -15,6 +16,12 @@ export default function SponsorsPage() {
       </h1>
       <AnimatedSection>
         <GoldenSponsor />
+      </AnimatedSection>
+      <AnimatedSection delay={0.05}>
+        <h2 className="mb-10 mt-24 font-heading text-4xl uppercase text-white md:text-5xl">
+          Сребрени <span className="text-[#c9ced6]">спонзори</span>
+        </h2>
+        <SilverSponsors />
       </AnimatedSection>
       <AnimatedSection delay={0.1}>
         <h2 className="mb-8 mt-24 font-heading text-4xl uppercase text-white md:text-5xl">
