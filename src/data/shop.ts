@@ -21,7 +21,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
     id: "fadeaway-hoodie",
     name: "«Fadeaway» дуксер",
     subtitle: "Црвен дуксер со Борец брендирање",
-    price: 1000,
+    price: 1300,
     sizes: APPAREL_SIZES,
     image: "/merch/hoodie.jpg",
     imageAlt: "/merch/hoodie_alt.jpg",
