@@ -47,7 +47,14 @@ export async function POST(request: Request) {
     // Claim a numbered slot. `create` fails if the ID exists, so two people
     // submitting at the same moment can't both get the same slot.
     let slot = 0;
-    for (let n = (await getPreorderCount()) + 1; n <= PREORDER.limit; n++) {
+    let saveFailed = false;
+    let start = 1;
+    try {
+      start = (await getPreorderCount()) + 1;
+    } catch {
+      saveFailed = true;
+    }
+    for (let n = start; !saveFailed && n <= PREORDER.limit; n++) {
       try {
         await writeClient.create({
           _id: `preorder.${PREORDER.productId}.${n}`,
@@ -65,11 +72,12 @@ export async function POST(request: Request) {
         break;
       } catch (err) {
         const status = (err as { statusCode?: number }).statusCode;
-        if (status !== 409) throw err; // 409 = slot already taken, try the next one
+        if (status !== 409) saveFailed = true; // 409 = slot already taken, try the next one
       }
     }
 
-    if (!slot) {
+    // If Sanity can't be reached (e.g. missing token), still email the order so it isn't lost.
+    if (!slot && !saveFailed) {
       return NextResponse.json({ error: "Sold out", spotsLeft: 0 }, { status: 409 });
     }
 
@@ -79,7 +87,7 @@ export async function POST(request: Request) {
 <body style="margin:0;padding:0;background:#111;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
   <div style="max-width:480px;margin:0 auto;padding:24px">
     <div style="text-align:center;padding:16px 0 20px;border-bottom:2px solid #C70000">
-      <h1 style="margin:0;color:#fff;font-size:18px;font-weight:700;letter-spacing:1px">НОВА ПРЕДНАРАЧКА · ${slot}/${PREORDER.limit}</h1>
+      <h1 style="margin:0;color:#fff;font-size:18px;font-weight:700;letter-spacing:1px">НОВА ПРЕДНАРАЧКА · ${slot ? `${slot}/${PREORDER.limit}` : "?"}</h1>
       <p style="margin:4px 0 0;color:#666;font-size:11px">«${PREORDER.name}» · Courtside ексклузива</p>
     </div>
     <table width="100%" style="margin:20px 0">
@@ -90,25 +98,31 @@ export async function POST(request: Request) {
       ${row("Цена", `${PREORDER.salePrice} ден.`)}
       ${row("Извор", esc(ref) || "–")}
     </table>
+    ${saveFailed ? `<p style="color:#e67e22;font-size:12px;text-align:center">⚠ Не е зачувано во Sanity — бројот на преднарачки броете рачно.</p>` : ""}
     <p style="margin:0;text-align:center;font-size:11px;color:#444">Испратено преку borecbasketball.mk/courtside</p>
   </div>
 </body>
 </html>`.trim();
 
+    let emailed = false;
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
-      await resend.emails.send({
+      const { error } = await resend.emails.send({
         from: "Borec Website <onboarding@resend.dev>",
         to: process.env.CONTACT_EMAIL!,
         replyTo: email,
-        subject: `Преднарачка ${slot}/${PREORDER.limit}: ${name} · ${size}`,
+        subject: `Преднарачка ${slot ? `${slot}/${PREORDER.limit}` : "(незачувана)"}: ${name} · ${size}`,
         html,
       });
-    } catch {
-      // The order is already saved in Sanity; don't fail the buyer over the email.
-    }
+      emailed = !error;
+    } catch {}
 
-    return NextResponse.json({ success: true, slot, spotsLeft: PREORDER.limit - slot });
+    if (!slot && !emailed) {
+      return NextResponse.json({ error: "Failed" }, { status: 500 });
+    }
+    return slot
+      ? NextResponse.json({ success: true, slot, spotsLeft: PREORDER.limit - slot })
+      : NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Failed" }, { status: 500 });
   }
