@@ -35,7 +35,7 @@ export function Navbar() {
 
   const allLinks = [...navLinks, ...aboutLinks];
 
-  if (pathname === "/upis") return null;
+  if (pathname === "/upis" || pathname === "/courtside") return null;
 
   return (
     <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-brand-black/80 backdrop-blur-md">

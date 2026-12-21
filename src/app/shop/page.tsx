@@ -3,62 +3,18 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { AnimatedSection } from "@/components/animated-section";
 import { ProductImage } from "@/components/product-image";
+import { ShopOrderForm } from "@/components/shop-order-form";
+import { OrderPickButton } from "@/components/order-pick-button";
+import { SHOP_PRODUCTS as products, formatPrice, isOrderable } from "@/data/shop";
 
 export const metadata: Metadata = {
   title: "Фан Шоп",
   description:
-    "Официјален мерч на Борец Баскет — дуксери, термоси, шолји и дресови. Нарачај преку телефон или е-пошта.",
+    "Официјален мерч на Борец Баскет — дуксери, термоси, шолји и дресови. Нарачај онлајн, преку телефон или е-пошта.",
 };
 
 const PHONE = "+38972302214";
 const EMAIL = "borecbasketball@gmail.com";
-
-interface Product {
-  name: string;
-  subtitle: string;
-  price: string;
-  image: string | null;
-  imageAlt?: string;
-  tag?: string;
-}
-
-const products: Product[] = [
-  {
-    name: "«Fadeaway» дуксер",
-    subtitle: "Црвен дуксер со Борец брендирање",
-    price: "1.000 ден.",
-    image: "/merch/hoodie.jpg",
-    imageAlt: "/merch/hoodie_alt.jpg",
-  },
-  {
-    name: "«Clean» термос",
-    subtitle: "Бел тренинг термос",
-    price: "600 ден.",
-    image: "/merch/termos.jpg",
-    imageAlt: "/merch/termos_alt.jpg",
-  },
-  {
-    name: "«Timeout» шолја",
-    subtitle: "Класична шолја за кафе",
-    price: "300 ден.",
-    image: "/merch/mug.jpg",
-    imageAlt: "/merch/mug_alt.jpg",
-  },
-  {
-    name: "Домашен дрес",
-    subtitle: "Официјален натпреварувачки дрес — домашен",
-    price: "Побарај цена",
-    image: "/merch/jersey_home.png",
-    tag: "Нов",
-  },
-  {
-    name: "Гостински дрес",
-    subtitle: "Официјален натпреварувачки дрес — гостински",
-    price: "Побарај цена",
-    image: "/merch/jersey_away.png",
-    tag: "Нов",
-  },
-];
 
 export default function ShopPage() {
   return (
@@ -83,8 +39,8 @@ export default function ShopPage() {
             Фан <span className="text-brand-red">Шоп</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/60">
-            Официјален мерч на Борец Баскет. Нарачките се прават преку
-            телефон или е-пошта.
+            Официјален мерч на Борец Баскет. Нарачајте онлајн — плаќање и
+            подигнување во Велес.
           </p>
         </div>
       </section>
@@ -94,7 +50,7 @@ export default function ShopPage() {
         <section className="mx-auto max-w-7xl px-4 py-20">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product, i) => (
-              <AnimatedSection key={product.name} delay={i * 0.07}>
+              <AnimatedSection key={product.id} delay={i * 0.07}>
                 <div className="group flex h-full flex-col overflow-hidden rounded-lg border border-white/10 bg-white/5 transition-colors hover:border-brand-red/40">
                   {/* Image */}
                   <ProductImage product={product} />
@@ -107,10 +63,13 @@ export default function ShopPage() {
                     <p className="mt-1 text-sm text-white/50">
                       {product.subtitle}
                     </p>
-                    <div className="mt-auto pt-4">
-                      <span className="font-heading text-2xl text-brand-red">
-                        {product.price}
+                    <div className="mt-auto flex items-center justify-between pt-4">
+                      <span
+                        className={`font-heading text-2xl ${isOrderable(product) ? "text-brand-red" : "text-white/30"}`}
+                      >
+                        {formatPrice(product)}
                       </span>
+                      {isOrderable(product) && <OrderPickButton productId={product.id} />}
                     </div>
                   </div>
                 </div>
@@ -122,29 +81,28 @@ export default function ShopPage() {
 
       {/* ─── How to Order ─── */}
       <AnimatedSection delay={0.1}>
-        <section className="mx-auto max-w-7xl px-4 py-20 border-t border-white/10">
-          <div className="grid gap-12 md:grid-cols-2 md:items-center">
+        <section id="order" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 border-t border-white/10">
+          <div className="grid gap-12 md:grid-cols-2 md:items-start">
             <div>
               <p className="mb-2 font-body text-sm uppercase tracking-widest text-brand-red">
                 Нарачка
               </p>
               <h2 className="mb-6 font-heading text-4xl uppercase text-white md:text-5xl">
-                Како да <span className="text-brand-red">нарачате</span>
+                Нарачај <span className="text-brand-red">онлајн</span>
               </h2>
               <div className="space-y-4 text-white/60 leading-relaxed">
                 <p>
-                  Моментално не нудиме онлајн нарачки. За да нарачате,
-                  контактирајте нè директно преку телефон или е-пошта.
-                  Кажете ни што сакате и ние ќе се погрижиме за останатото.
+                  Изберете производ, големина и количина. Со „+ Додај производ“
+                  можете да нарачате повеќе работи одеднаш.
                 </p>
                 <p>
-                  Испораката е лично преземање во Велес. За дресови,
-                  контактирајте нè за достапни големини и цена.
+                  Плаќањето е при подигнување во Велес — ќе ве контактираме за
+                  потврда.
                 </p>
+                <p className="text-sm text-white/40">Претпочитате директно? Јавете се или пишете ни:</p>
               </div>
-            </div>
 
-            <div className="space-y-4">
+              <div className="mt-6 space-y-4">
               {/* Phone */}
               <a
                 href={`tel:${PHONE}`}
@@ -206,6 +164,11 @@ export default function ShopPage() {
                   </p>
                 </div>
               </a>
+              </div>
+            </div>
+
+            <div id="order-form" className="scroll-mt-24 rounded-lg border border-white/10 bg-white/5 p-5 sm:p-6">
+              <ShopOrderForm />
             </div>
           </div>
         </section>

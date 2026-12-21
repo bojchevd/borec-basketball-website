@@ -10,7 +10,7 @@ export function Footer() {
   const { t } = useI18n();
   const pathname = usePathname();
 
-  if (pathname === "/upis") return null;
+  if (pathname === "/upis" || pathname === "/courtside") return null;
 
   const footerLinks = [
     { href: "/news", label: t.nav.news },
