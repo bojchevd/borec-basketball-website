@@ -18,6 +18,16 @@ const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 
 export const SHOP_PRODUCTS: ShopProduct[] = [
   {
+    id: "hangtime-hoodie",
+    name: "«HANG TIME» дуксер",
+    subtitle: "Црвен дуксер · Borec Ball Club, Since 2009",
+    price: 1300,
+    sizes: APPAREL_SIZES,
+    image: "/merch/hangtime.jpg",
+    imageAlt: "/merch/hangtime_wear.jpg",
+    tag: "Нов",
+  },
+  {
     id: "fadeaway-hoodie",
     name: "«Fadeaway» дуксер",
     subtitle: "Црвен дуксер со Борец брендирање",
