@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { findGift } from "@/data/gifts";
+import { findGift, readPrefill } from "@/data/gifts";
 import { GiftExperience } from "@/components/gift-experience";
 
 export const dynamic = "force-dynamic";
@@ -15,5 +15,15 @@ export default async function GiftPage({ params }: { params: Promise<{ code: str
   const gift = findGift(code);
   if (!gift) notFound();
 
-  return <GiftExperience code={code} recipient={gift.recipient} note={gift.note} />;
+  const prefill = readPrefill(gift, code);
+
+  return (
+    <GiftExperience
+      code={code}
+      recipient={gift.recipient}
+      note={gift.note}
+      defaultEmail={prefill.email ?? ""}
+      defaultSize={prefill.size ?? ""}
+    />
+  );
 }

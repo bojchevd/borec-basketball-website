@@ -51,10 +51,22 @@ function GiftIcon() {
   );
 }
 
-export function GiftExperience({ code, recipient, note }: { code: string; recipient: string; note: string }) {
+export function GiftExperience({
+  code,
+  recipient,
+  note,
+  defaultEmail = "",
+  defaultSize = "",
+}: {
+  code: string;
+  recipient: string;
+  note: string;
+  defaultEmail?: string;
+  defaultSize?: string;
+}) {
   const [phase, setPhase] = useState<Phase>("unwrap");
-  const [size, setSize] = useState("");
-  const [email, setEmail] = useState("");
+  const [size, setSize] = useState(defaultSize);
+  const [email, setEmail] = useState(defaultEmail);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
